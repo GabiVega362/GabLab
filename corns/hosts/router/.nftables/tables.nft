@@ -43,6 +43,10 @@ table inet filter {
         # Regla de aislamiento: la VPN NO puede tocar la red de casa
         iifname "wireguard" ip daddr 192.168.1.0/24 counter drop comment "Aislar VPN de la red domestica"
 
+        iifname "wireguard" oifname "wireguard" ip saddr 10.10.10.2 ip daddr 10.10.10.5 tcp dport { 22, 2223 } counter accept comment "Herdr movil a Windows y WSL"
+        iifname "wireguard" oifname "wireguard" ip saddr { 10.10.10.2, 10.10.10.5 } ip daddr 10.10.10.6 tcp dport 2222 counter accept comment "Herdr movil y casa a WSL trabajo"
+        iifname "wireguard" oifname "wireguard" ip saddr 10.10.10.6 ip daddr 10.10.10.5 tcp dport { 22, 2223 } counter accept comment "Herdr trabajo a Windows y WSL casa"
+
         # Permitir salida a Internet desde la VPN
         iifname "wireguard" oifname "ens18" counter accept comment "Salida a Internet WAN"
     }

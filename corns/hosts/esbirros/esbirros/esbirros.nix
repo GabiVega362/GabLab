@@ -16,25 +16,14 @@
         wantedBy = [ "multi-user.target" ];
         requires = [ "docker.service" ];
         after = [ "docker.service" ];
-        environment = {
-            API_URL = "https://esbirros.gablab.wtf";
-            BETTER_AUTH_URL = "https://esbirros.gablab.wtf";
-            WEB_ORIGIN = "https://esbirros.gablab.wtf";
-            RAKAZO_HOST = "esbirros.gablab.wtf";
-            RAKAZO_WEB_BIND = "10.10.20.10";
-            # Un ordenador de bot a la vez: 3 x 2 GiB no caben en esta VM de 4 GiB.
-            SANDBOX_MAX_COMPUTERS_PER_USER = "1";
-            # Duerme el ordenador ocioso a los 5 minutos en vez de 10.
-            SANDBOX_IDLE_MS = "300000";
-            # Clon compartido de solo lectura; se refresca desde el host, no desde los bots.
-            SANDBOX_COMPUTER_MOUNTS = "/var/lib/rakazo/shared:/mnt/shared:ro";
-        };
         serviceConfig = {
             Type = "oneshot";
             RemainAfterExit = true;
             WorkingDirectory = "/var/lib/rakazo";
-            ExecStart = "${pkgs.docker-compose}/bin/docker-compose --env-file /var/lib/rakazo/rakazo.env -f /etc/rakazo/compose.yaml up -d";
-            ExecStop = "${pkgs.docker-compose}/bin/docker-compose --env-file /var/lib/rakazo/rakazo.env -f /etc/rakazo/compose.yaml stop";
+            # El updater comparte este directorio, no los enlaces de /etc al store de Nix.
+            ExecStartPre = "${pkgs.coreutils}/bin/install -m 0644 /etc/rakazo/compose.yaml /var/lib/rakazo/docker-compose.images.yml";
+            ExecStart = "${pkgs.docker-compose}/bin/docker-compose --env-file /var/lib/rakazo/.env -f /var/lib/rakazo/docker-compose.images.yml up -d";
+            ExecStop = "${pkgs.docker-compose}/bin/docker-compose --env-file /var/lib/rakazo/.env -f /var/lib/rakazo/docker-compose.images.yml stop";
             TimeoutStopSec = "55min";
         };
     };

@@ -55,16 +55,6 @@
         reverse_proxy 192.168.1.4:8080
     }
 
-    welcome.gablab.wtf {
-        import cloudflare-tls
-        import defaults
-        header {
-            >server "Tecktonik SoundSystem 2008"
-            >x-joke "Hardcore never dies, but our knees do"
-        }
-        reverse_proxy 192.168.1.4:8081
-    }
-
     esbirros.gablab.wtf {
         import cloudflare-tls
         import defaults

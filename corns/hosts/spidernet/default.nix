@@ -15,7 +15,7 @@
       ../../modules/network.nix
       ../../modules/boot.nix
       ./.pairdrop/pairdrop.nix
-      ./.welcome/welcome.nix
+      ./.vegflix/vegflix.nix
     ];
 
 
@@ -27,7 +27,7 @@
     firewall.allowedTCPPorts = [ 64022 ]; # SSH | 
         firewall.extraCommands = ''
             iptables -I INPUT 1 -p tcp -s 192.168.1.3 --dport 8080 -j ACCEPT
-            iptables -I INPUT 1 -p tcp -s 192.168.1.3 --dport 8081 -j ACCEPT
+            iptables -I INPUT 1 -p tcp -s 192.168.1.3 -m multiport --dports 9696,8989,7878,6767 -j ACCEPT # Vegflix |
           '';
     };
 
