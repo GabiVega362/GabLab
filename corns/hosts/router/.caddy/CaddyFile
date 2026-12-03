@@ -55,6 +55,30 @@
         reverse_proxy 192.168.1.4:8080
     }
 
+    prowlarr.gablab.wtf {
+        import cloudflare-tls
+        import defaults
+        reverse_proxy 192.168.1.4:9696
+    }
+
+    sonarr.gablab.wtf {
+        import cloudflare-tls
+        import defaults
+        reverse_proxy 192.168.1.4:8989
+    }
+
+    radarr.gablab.wtf {
+        import cloudflare-tls
+        import defaults
+        reverse_proxy 192.168.1.4:7878
+    }
+
+    bazarr.gablab.wtf {
+        import cloudflare-tls
+        import defaults
+        reverse_proxy 192.168.1.4:6767
+    }
+
     esbirros.gablab.wtf {
         import cloudflare-tls
         import defaults
