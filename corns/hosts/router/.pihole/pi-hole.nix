@@ -28,8 +28,8 @@
                 listeningMode = "LOCAL";
                 hosts = [
                     "192.168.1.3   router.gablab.wtf pihole.gablab.wtf pairdrop.gablab.wtf vpn.gablab.wtf "
-                    "192.168.1.3   prowlarr.gablab.wtf sonarr.gablab.wtf radarr.gablab.wtf bazarr.gablab.wtf"
-                    "10.10.10.254  vpn.gablab.wtf esbirros.gablab.wtf"
+                    "192.168.1.3   prowlarr.gablab.wtf bazarr.gablab.wtf"
+                    "10.10.10.254  vpn.gablab.wtf esbirros.gablab.wtf vegflix.gablab.wtf sonarr.gablab.wtf radarr.gablab.wtf"
                 ];
                 upstreams = ["192.168.1.1" "1.1.1.1" "1.0.0.1"];
             };
