@@ -5,43 +5,47 @@
 # ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 {
     virtualisation.docker.enable = true;
-    systemd.services.docker = {
-        requires = [ "firewall.service" ];
-        after = [ "firewall.service" ];
-    };
     environment.etc."rakazo/compose.yaml".source = ./docker-compose.images.yml;
 
-    systemd.services.rakazo = {
-        description = "Mis esclavos";
-        wantedBy = [ "multi-user.target" ];
-        requires = [ "docker.service" ];
-        after = [ "docker.service" ];
-        serviceConfig = {
-            Type = "oneshot";
-            RemainAfterExit = true;
-            WorkingDirectory = "/var/lib/rakazo";
-            # El updater comparte este directorio, no los enlaces de /etc al store de Nix.
-            ExecStartPre = "${pkgs.coreutils}/bin/install -m 0644 /etc/rakazo/compose.yaml /var/lib/rakazo/docker-compose.images.yml";
-            ExecStart = "${pkgs.docker-compose}/bin/docker-compose --env-file /var/lib/rakazo/.env -f /var/lib/rakazo/docker-compose.images.yml up -d";
-            ExecStop = "${pkgs.docker-compose}/bin/docker-compose --env-file /var/lib/rakazo/.env -f /var/lib/rakazo/docker-compose.images.yml stop";
-            TimeoutStopSec = "55min";
-        };
-    };
+    systemd = {
+        services = {
+            docker = {
+                requires = [ "firewall.service" ];
+                after = [ "firewall.service" ];
+            };
+            rakazo = {
+                description = "Mis esclavos";
+                wantedBy = [ "multi-user.target" ];
+                requires = [ "docker.service" ];
+                after = [ "docker.service" ];
+                serviceConfig = {
+                    Type = "oneshot";
+                    RemainAfterExit = true;
+                    WorkingDirectory = "/var/lib/rakazo";
+                    # El updater comparte este directorio, no los enlaces de /etc al store de Nix.
+                    ExecStartPre = "${pkgs.coreutils}/bin/install -m 0644 /etc/rakazo/compose.yaml /var/lib/rakazo/docker-compose.images.yml";
+                    ExecStart = "${pkgs.docker-compose}/bin/docker-compose --env-file /var/lib/rakazo/.env -f /var/lib/rakazo/docker-compose.images.yml up -d";
+                    ExecStop = "${pkgs.docker-compose}/bin/docker-compose --env-file /var/lib/rakazo/.env -f /var/lib/rakazo/docker-compose.images.yml stop";
+                    TimeoutStopSec = "55min";
+                };
+            };
 
-    systemd.services.rakazo-documentary-supervisor = {
-        requires = [ "rakazo.service" ];
-        after = [ "rakazo.service" ];
-        serviceConfig = {
-            Type = "exec";
-            ExecStart = "${pkgs.docker}/bin/docker exec -u 1000:1000 rakazo-api-1 node --import tsx /data/documentary-supervisor/supervisor.mjs /data/documentary-supervisor/config.json";
-            ExecStop = "-${pkgs.docker}/bin/docker exec -u 1000:1000 rakazo-api-1 /usr/bin/pkill -TERM -f '^node --import tsx /data/documentary-supervisor/supervisor[.]mjs /data/documentary-supervisor/config[.]json$'";
+            rakazo-documentary-supervisor = {
+                requires = [ "rakazo.service" ];
+                after = [ "rakazo.service" ];
+                serviceConfig = {
+                    Type = "exec";
+                    ExecStart = "${pkgs.docker}/bin/docker exec -u 1000:1000 rakazo-api-1 node --import tsx /data/documentary-supervisor/supervisor.mjs /data/documentary-supervisor/config.json";
+                    ExecStop = "-${pkgs.docker}/bin/docker exec -u 1000:1000 rakazo-api-1 /usr/bin/pkill -TERM -f '^node --import tsx /data/documentary-supervisor/supervisor[.]mjs /data/documentary-supervisor/config[.]json$'";
+                };
+            };
         };
-    };
-    systemd.timers.rakazo-documentary-supervisor = {
-        wantedBy = [ "timers.target" ];
-        timerConfig = {
-            OnCalendar = "*-*-* 06:05:00 Europe/Madrid";
-            Persistent = true;
+        timers.rakazo-documentary-supervisor = {
+            wantedBy = [ "timers.target" ];
+            timerConfig = {
+                OnCalendar = "*-*-* 06:05:00 Europe/Madrid";
+                Persistent = true;
+            };
         };
     };
 

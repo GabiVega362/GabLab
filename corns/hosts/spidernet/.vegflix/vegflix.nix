@@ -7,7 +7,7 @@ let
     arrIndexersPatch = pkgs.writeText "arr-indexers-url-validation.patch" ''
         --- a/arr_indexers/dontorrent.py
         +++ b/arr_indexers/dontorrent.py
-        @@ -87 +87 @@
+        @@ -87,2 +87,2 @@
         -        if parsed.scheme not in {"http", "https"}:
         +        if parsed.scheme != "https":
                      continue
@@ -54,34 +54,40 @@ in
 
     # El NAS expone las bibliotecas con GID 10; los servicios necesitan
     # escritura para importar medios y guardar subtítulos.
-    users.groups.nas-media.gid = 10;
-    users.users.sonarr.extraGroups = [ "nas-media" ];
-    users.users.radarr.extraGroups = [ "nas-media" ];
-    users.users.bazarr.extraGroups = [ "nas-media" ];
+    users = {
+        groups.nas-media.gid = 10;
+        users = {
+            sonarr.extraGroups = [ "nas-media" ];
+            radarr.extraGroups = [ "nas-media" ];
+            bazarr.extraGroups = [ "nas-media" ];
+        };
+    };
 
 # ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 # ┃                 Services                  ┃
 # ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 
-    # Los puertos solo se autorizan para Caddy en spidernet/default.nix.
-    services.prowlarr = {
-        enable = true;
-        openFirewall = false;
-    };
+    services = {
+        # Los puertos solo se autorizan para Caddy en spidernet/default.nix.
+        prowlarr = {
+            enable = true;
+            openFirewall = false;
+        };
 
-    services.sonarr = {
-        enable = true;
-        openFirewall = false;
-    };
+        sonarr = {
+            enable = true;
+            openFirewall = false;
+        };
 
-    services.radarr = {
-        enable = true;
-        openFirewall = false;
-    };
+        radarr = {
+            enable = true;
+            openFirewall = false;
+        };
 
-    services.bazarr = {
-        enable = true;
-        openFirewall = false;
+        bazarr = {
+            enable = true;
+            openFirewall = false;
+        };
     };
 
     # Adaptador Torznab local para DonTorrent. No se expone a la LAN.
