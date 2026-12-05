@@ -98,3 +98,7 @@ commit que mezcle correcciones, dependencias y refactors no relacionados.
 3. Antes de pedir la fusión, comprueba que todas las validaciones han pasado.
 4. Si tienes autorización para hacer push, sube solo la rama de trabajo, nunca `main` directamente.
 5. Fusiona solo con autorización explícita y usando `--no-ff`.
+6. Comprueba que `main` contiene todos los commits de la rama fusionada
+   (también en el remoto si publicaste la rama). Después borra la rama de
+   trabajo en local y, si existe, en el remoto. No fuerces el borrado ni borres
+   una rama con trabajo pendiente.
