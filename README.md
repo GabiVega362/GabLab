@@ -78,6 +78,11 @@ nixos-rebuild switch \
   --sudo --no-reexec
 ```
 
+## Tests
+
+Run `bash tests/run.sh` from the checkout. See [the test guide](tests/README.md)
+for individual suites, requirements and scope.
+
 ---
 
 <div align="center">
