@@ -1,7 +1,7 @@
 # ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 # ┃                   Tools                   ┃
 # ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
-{ pkgs, ... }:
+{ inputs, pkgs, ... }:
 
 let
     arrIndexersPatch = pkgs.writeText "arr-indexers-url-validation.patch" ''
@@ -68,7 +68,7 @@ in
 # ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 
     services = {
-        # Los puertos solo se autorizan para Caddy en spidernet/default.nix.
+        # Los *arr no se publican; Seerr se conecta por localhost.
         prowlarr = {
             enable = true;
             openFirewall = false;
@@ -77,6 +77,8 @@ in
         sonarr = {
             enable = true;
             openFirewall = false;
+            # Mantener Sonarr 4 estable mientras el pin común traiga Sonarr 5 preliminar.
+            package = inputs.nixpkgs-sonarr.legacyPackages.${pkgs.stdenv.hostPlatform.system}.sonarr;
         };
 
         radarr = {
@@ -88,6 +90,8 @@ in
             enable = true;
             openFirewall = false;
         };
+
+        seerr.enable = true;
     };
 
     # Adaptador Torznab local para DonTorrent. No se expone a la LAN.

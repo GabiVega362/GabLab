@@ -5,8 +5,8 @@
 # ┃                   INPUTS                  ┃
 # ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
    inputs = {
-    # NixOs latest stable release
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    nixpkgs-sonarr.url = "github:NixOS/nixpkgs/92270594a141f6724f72ccd064ec6e4b68623d53";
 
    # kike = {
    #     url = "github:cosadepuma/nixos";

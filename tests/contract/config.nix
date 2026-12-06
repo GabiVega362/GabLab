@@ -31,12 +31,7 @@ let
   spidernet = {
     lan = (builtins.head s.networking.interfaces.ens18.ipv4.addresses).address;
     pairdrop = s.services.pairdrop.port;
-    arrPorts = {
-      prowlarr = s.services.prowlarr.settings.server.port;
-      sonarr = s.services.sonarr.settings.server.port;
-      radarr = s.services.radarr.settings.server.port;
-      bazarr = s.services.bazarr.listenPort;
-    };
+    seerr = s.services.seerr.port;
     homeMedia = { inherit (s.fileSystems."/data") fsType options; };
     users = builtins.mapAttrs (name: _: s.users.users.${name}.extraGroups) {
       sonarr = null; radarr = null; bazarr = null;

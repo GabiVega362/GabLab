@@ -55,30 +55,11 @@
         reverse_proxy 192.168.1.4:8080
     }
 
-    prowlarr.gablab.wtf {
-        import cloudflare-tls
-        import defaults
-        reverse_proxy 192.168.1.4:9696
-    }
-
-    sonarr.gablab.wtf {
+    seerr.gablab.wtf {
         import cloudflare-tls
         import defaults
         bind 10.10.10.254
-        reverse_proxy 192.168.1.4:8989
-    }
-
-    radarr.gablab.wtf {
-        import cloudflare-tls
-        import defaults
-        bind 10.10.10.254
-        reverse_proxy 192.168.1.4:7878
-    }
-
-    bazarr.gablab.wtf {
-        import cloudflare-tls
-        import defaults
-        reverse_proxy 192.168.1.4:6767
+        reverse_proxy 192.168.1.4:5055
     }
 
     vegflix.gablab.wtf {
