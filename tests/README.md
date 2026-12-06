@@ -27,7 +27,7 @@ del namespace desechable.
 | [fuzz/](fuzz/) | 256 entradas de descubrimiento con ruido binario y enlaces mezclados, con semilla y caso reproducibles. No es fuzzing guiado por cobertura. |
 | [property/](property/) | La lista de acceso de Esbirros, evaluada con Caddy y TLS reales para las 256 direcciones IPv4 del segmento VPN. No generaliza a IPv6. |
 | [contract/](contract/) | DNS, TLS, listener y destinos Caddy/Compose/Nix; arranque declarado, montaje NFS y hardening del indexador. |
-| [acceptance/](acceptance/) | Peticiones HTTPS a los ocho virtual hosts con TLS de prueba, upstreams locales y rechazo de un origen no autorizado. |
+| [acceptance/](acceptance/) | Peticiones HTTPS a los cinco virtual hosts con TLS de prueba, upstreams locales y rechazo de un origen no autorizado. |
 | [regression/](regression/) | Respuestas de descubrimiento y descarga del indexador que construye Nix, sin descargar ficheros. |
 | [mutation/](mutation/) | Control con el Caddyfile intacto y dos mutaciones dirigidas en copias temporales. Sólo cuentan si el servidor arranca y cambia el comportamiento esperado. No es un score global. |
 | [lint/](lint/), [static/](static/) | Sintaxis Nix y Bash de pruebas, avisos de Statix y declaraciones sin uso de Deadnix. |

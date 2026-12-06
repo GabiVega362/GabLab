@@ -68,7 +68,7 @@ class InfrastructureContracts(unittest.TestCase):
             "pihole": f"127.0.0.1:{int(pihole_port)}",
             "pairdrop": f'{media["lan"]}:{media["pairdrop"]}',
             "esbirros": f'{self.lab["lab"]}:{web_port["published"]}',
-            **{name: f'{media["lan"]}:{port}' for name, port in media["arrPorts"].items()},
+            "seerr": f'{media["lan"]}:{media["seerr"]}',
         }
         for service, target in targets.items():
             with self.subTest(service=service):
