@@ -70,7 +70,7 @@ async function classified(db,owner,config,reading){
 
 export async function reviewedReading(db,owner,config,id,reading,text,dossier){
   const name=reading?.equipo?.routing?.specialist, actor=config.team[name];
-  if(reading?.id!==id||!/^[a-f0-9-]{36}$/.test(reading.assignment)||reading.estado!=='COMPLETA'||reading.pendiente?.length!==0||reading.original?.cobertura!=='completa'||reading.equipo?.supervision?.action!=='approve'||!['Dockson','Sazed','Marsh'].includes(name)||!actor)return null;
+  if(reading?.id!==id||!/^[a-f0-9-]{36}$/.test(reading.assignment)||reading.estado!=='COMPLETA'||reading.pendiente?.length!==0||reading.original?.cobertura!=='completa'||reading.equipo?.supervision?.action!=='approve'||!(['Dockson','Sazed','Marsh'].includes(name)||(name==='Kelsier'&&reading.equipo.routing.no_specialist===true))||!actor)return null;
   const images=reading.imagenes, archived=images?.estado==='archivadas';
   if(!Array.isArray(images?.archivos)||(archived?(!images.archivos.length||!dossier):(images.estado!=='no_aplica'||images.archivos.length!==0)))return null;
   if(!await hasReceipt(db,owner,reading,actor,['investigate','correct'])||!await hasReceipt(db,owner,reading,config.team.Tindwyl,['supervise']))return null;
@@ -78,7 +78,7 @@ export async function reviewedReading(db,owner,config,id,reading,text,dossier){
   const title=reading.equipo.routing.titulo?.trim(), section=text.slice(text.lastIndexOf('\n# ')+1), brief=studyBrief(section,reading.motivo);
   const urls=[...new Set([reading.original.url,...reading.fuentes.filter(f=>f.cobertura==='completa').map(f=>f.url)])];
   if(!title||!brief||!urls.length||urls.some(url=>!/^https:\/\/\S+$/.test(url)))return null;
-  const limit=[...section.matchAll(/^#{2,3}[ \t]+Límite[ \t]*\n(?:[ \t]*\n)*([^#\s][^\n]*)/gm)].at(-1)?.[1].trim();
+  const limit=[...section.matchAll(/^(?:#{2,3}[ \t]+Límite|\*\*Límite\*\*)[ \t]*\n(?:[ \t]*\n)*([^#\s][^\n]*)/gm)].at(-1)?.[1].trim();
   if(!limit)return null;
   const links=urls.slice(0,4).map(url=>[url,url===reading.original.url?'Fuente central':'Fuente de la lectura']);
   if(archived){
@@ -87,7 +87,7 @@ export async function reviewedReading(db,owner,config,id,reading,text,dossier){
     if(!/^[-\w]+$/.test(artifactId??''))return null;
     links.push([config.webOrigin+'/app/artifacts/'+artifactId,'Dossier privado de figuras (ZIP)']);
   }
-  return {id,title,art:{Marsh:'marsh',Dockson:'kelsier',Sazed:'vin'}[name],topic:{Marsh:'Seguridad',Dockson:'Agentes',Sazed:'Modelos e inferencia'}[name],paragraphs:[brief,limit],links};
+  return {id,title,art:{Marsh:'marsh',Dockson:'kelsier',Kelsier:'kelsier',Sazed:'vin'}[name],topic:{Marsh:'Seguridad',Dockson:'Agentes',Kelsier:'Investigación general',Sazed:'Modelos e inferencia'}[name],paragraphs:[brief,limit],links};
 }
 
 async function editorialDelivery(db,owner,actor,nonce,assignment,dispatch){

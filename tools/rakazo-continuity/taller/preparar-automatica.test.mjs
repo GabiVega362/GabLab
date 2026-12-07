@@ -19,12 +19,25 @@ test('la pieza conserva límite y fuente solo con los tres recibos nativos',asyn
  const entry=await reviewedReading(db,owner,{team},id,reading,ficha);
  assert.deepEqual(entry.paragraphs,['Se revisó el contenido.','No se midió en otro equipo.']);
  assert.deepEqual(entry.links,[['https://example.test/original','Fuente central']]);
+ assert.deepEqual((await reviewedReading(db,owner,{team},id,reading,ficha.replace('## Límite','**Límite**'))).paragraphs,entry.paragraphs);
+ assert.equal(await reviewedReading(db,owner,{team},id,reading,ficha.replace('## Límite','El **Límite** mencionado')),null);
  for(const field of ['Kelsier','Sazed','Tindwyl']){
   const sample=structuredClone(reading);sample.equipo.receipts.find(x=>x.botId===field).runId='unrelated';
   assert.equal(await reviewedReading(db,owner,{team},id,sample,ficha),null);
  }
  assert.equal(await reviewedReading(db,owner,{team},id,{...reading,estado:'PARCIAL'},ficha),null);
  assert.equal(await reviewedReading(db,owner,{team},id,{...reading,imagenes:{estado:'archivadas',archivos:[{}]}},ficha),null);
+});
+
+test('Kelsier solo publica su propia investigación con excepción explícita y recibo independiente',async()=>{
+ const sample=structuredClone(reading), route=sample.equipo.routing;
+ route.specialist='Kelsier';
+ sample.equipo.receipts[1]={botId:'Kelsier',phase:'investigate',completed:true,runId:'second-run'};
+ const runs={run:{findFirst:async q=>q.where.id==='second-run'&&q.where.botId==='Kelsier'?{clientNonce:q.where.clientNonce.startsWith+'investigate'}:db.run.findFirst(q)}};
+ assert.equal(await reviewedReading(runs,owner,{team},id,sample,ficha),null);
+ route.no_specialist=true;
+ assert.equal((await reviewedReading(runs,owner,{team},id,sample,ficha)).art,'kelsier');
+ assert.equal(await reviewedReading(db,owner,{team},id,sample,ficha),null);
 });
 
 test('el nonce nativo tiene que acreditar la fase declarada',async()=>{

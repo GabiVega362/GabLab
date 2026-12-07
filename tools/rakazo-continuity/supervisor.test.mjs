@@ -4,7 +4,15 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import { createHash } from 'node:crypto';
-import { bookmarkPostMedia, readDeliveryFicha, watchBaseline, inRecoveryScope, deliveryFeedback, verifyNativeMediaClaim, verifyNativeArticleReading, runnableBookmarks, waitForHumanInput, continuousState, reconsiderDeferred, readingResult, readingFingerprint, verifyImageArchive, nativeRunFailure, nextObjective, decision, fingerprint, novelties, supervise, bookmarkArticles, articleTextParts, recoveredMedia, copyRecoveredMedia, relatedXPosts, bookmarkContextParts, archiveXArticle, verifyArticleArchive, archiveXMedia, fetchXMedia } from './supervisor.mjs';
+import { verifyFichaBaseline, bookmarkPostMedia, readDeliveryFicha, watchBaseline, inRecoveryScope, deliveryFeedback, verifyNativeMediaClaim, verifyNativeArticleReading, runnableBookmarks, waitForHumanInput, continuousState, reconsiderDeferred, readingResult, readingFingerprint, verifyImageArchive, nativeRunFailure, nextObjective, decision, fingerprint, novelties, supervise, bookmarkArticles, articleTextParts, recoveredMedia, copyRecoveredMedia, relatedXPosts, bookmarkContextParts, archiveXArticle, verifyArticleArchive, archiveXMedia, fetchXMedia } from './supervisor.mjs';
+
+test('un conflicto de ficha identifica ambas versiones sin reabrirse por otro cambio', () => {
+  verifyFichaBaseline('base','base');
+  assert.throws(()=>verifyFichaBaseline('base','posterior'),{code:'FICHA_CONFLICT',expected:'base',current:'posterior'});
+  const ledger={deferred:['a'],deferredInputs:{a:'base'},incidents:{a:{reason:'Ficha changed during specialist assignment'}}};
+  reconsiderDeferred(ledger,{a:'posterior'});
+  assert.deepEqual(ledger.deferred,['a']);
+});
 
 test('post media recovery includes quoted photos but not unrelated expansions', () => {
   const quoted = {id:'12345678901',attachments:{media_keys:['3_12345678901']}};

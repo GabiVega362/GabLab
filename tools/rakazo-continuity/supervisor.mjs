@@ -460,6 +460,10 @@ export async function supervise(io, limits) {
   return { reason: 'round_limit', rounds: limits.rounds };
 }
 
+export function verifyFichaBaseline(expected, current) {
+  if (expected !== current) throw Object.assign(new Error('Ficha changed during specialist assignment'), {code:'FICHA_CONFLICT', expected, current});
+}
+
 export function fingerprint(state, text) {
   return digest(state + '\n' + text.replace(/\b20\d\d-\d\d-\d\d(?:[T ][\d:.]+Z?)?/g, '<date>').trim());
 }
@@ -854,7 +858,7 @@ async function main(configPath, requested, mode) {
         const beforeFicha = await fs.readFile(path.join(knowledge, item.ficha), 'utf8');
         const fichaHash = digest(beforeFicha);
         const replayedFicha=item.versionExpediente===1 && ledger.active.accepting?.after===fichaHash && ledger.active.accepting?.runEntrega===ledger.active.team.revision?.runEntrega;
-        if (ledger.active.fichaHash && ledger.active.fichaHash !== fichaHash && !replayedFicha) throw Error('Ficha changed during specialist assignment');
+        if (ledger.active.fichaHash && !replayedFicha) verifyFichaBaseline(ledger.active.fichaHash, fichaHash);
         ledger.active.fichaHash ??= fichaHash;
         const checkpoint = () => atomicJson(stateFile, ledger);
         const receipts = () => Object.values(ledger.active.deliveries ?? {}).filter(x => x.completed);
@@ -932,7 +936,7 @@ async function main(configPath, requested, mode) {
               const sealed=await acceptedDelivery(sealRoot,id,{versionExpediente:1,ultimaAceptada:ref},actors);
               if(!sealed || sealed.ficha!==delivery.ficha || ref.huellas.resultado!==digest(delivery.raw))throw Error('La entrega ha cambiado desde la revisión');
             }
-            if (await fs.readFile(path.join(knowledge, item.ficha), 'utf8') !== beforeFicha) throw Error('Ficha changed during specialist assignment');
+            verifyFichaBaseline(fichaHash, digest(await fs.readFile(path.join(knowledge, item.ficha), 'utf8')));
             for (const image of delivery.reading.imagenes.archivos) {
               const target = path.join(knowledge, image.ruta);
               let existing;
@@ -1006,6 +1010,11 @@ async function main(configPath, requested, mode) {
           (ledger.parked ??= {})[id] = ledger.active; ledger.active = null;
           await atomicJson(stateFile,ledger);
           return {parked:true};
+        }
+        if (!interrupted && error.code === 'FICHA_CONFLICT') {
+          (ledger.incidents ??= {})[id] = {assignment:ledger.active, reason:error.message, expected:error.expected, current:error.current};
+          await atomicJson(stateFile,ledger);
+          return {text:error.message,accepted:false,defer:true};
         }
         if (!interrupted && error.cause && ['documentary_provider_fault', 'provider_insufficient_balance', 'provider_stream_with_balance_failure', 'provider_concurrency_with_balance_failure'].includes(error.message)) {
           // Retain the whole assignment and the native run; never redispatch a failed investigation.
