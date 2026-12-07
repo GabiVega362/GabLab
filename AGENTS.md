@@ -15,6 +15,12 @@ Es de lectura obligatoria para cualquier persona o agente de IA.
 
 Si hay dudas sobre el flujo de Git, prevalece `CONTRIBUTING.md`.
 
+## Pstack opcional
+
+Usa Architect para comparar diseños cuando un cambio afecte a varios hosts o módulos. Trabaja directamente si la tarea es pequeña. Delega de forma adaptativa dentro del alcance autorizado, sin ampliar los permisos concedidos. Usa Swarm para tareas independientes, con un único escritor por checkout y worktrees separados si hay escrituras concurrentes. Usa Interrogate para revisar cambios delicados con evidencia verificable, sin aplicar correcciones durante la revisión. El agente principal comprueba los resultados y conserva la responsabilidad del cierre.
+
+Pstack no concede permisos. Aplica las normas de operación y validación de este archivo y el flujo Git de [CONTRIBUTING.md](CONTRIBUTING.md). No uses los pasos de publicación o fusión de Pstack como sustituto del flujo de GabLab. Un worktree no aísla credenciales, red ni servicios. Si no puedes limitar el acceso de un subagente al alcance autorizado, no lo lances.
+
 ## Arquitectura y configuración de hosts
 
 Parte de `flake.nix`: cada clave de `nixosConfigurations` apunta a `corns/hosts/<host>/default.nix`. Usa esa clave como objetivo de la flake; no la confundas con `networking.hostName` ni con el destino SSH. Las rutas siguientes son relativas al directorio de cada host:
