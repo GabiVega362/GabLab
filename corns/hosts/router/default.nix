@@ -73,7 +73,7 @@
           dnsProvider = "cloudflare";
           dnsResolver = "1.1.1.1:53";
           environmentFile = config.age.secrets."acme.env".path;
-          inherit (config.services.caddy) group;
+          group = config.services.caddy.group;
         };
       };
 }

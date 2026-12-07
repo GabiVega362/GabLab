@@ -11,7 +11,7 @@ let
     dnsHosts = r.services.pihole-ftl.settings.dns.hosts;
     piholePorts = r.services.pihole-web.ports;
     nft = r.networking.nftables.enable;
-    inherit (r.networking.nftables) ruleset;
+    ruleset = r.networking.nftables.ruleset;
     firewall = r.networking.firewall.enable;
     nat = r.networking.nat.enable;
     forwarding = r.boot.kernel.sysctl."net.ipv4.ip_forward";
