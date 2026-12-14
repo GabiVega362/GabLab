@@ -4,7 +4,16 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import { createHash } from 'node:crypto';
-import { verifyFichaBaseline, bookmarkPostMedia, readDeliveryFicha, watchBaseline, inRecoveryScope, deliveryFeedback, verifyNativeMediaClaim, verifyNativeArticleReading, runnableBookmarks, waitForHumanInput, continuousState, reconsiderDeferred, readingResult, readingFingerprint, verifyImageArchive, nativeRunFailure, nextObjective, decision, fingerprint, novelties, supervise, bookmarkArticles, articleTextParts, recoveredMedia, copyRecoveredMedia, relatedXPosts, bookmarkContextParts, archiveXArticle, verifyArticleArchive, archiveXMedia, fetchXMedia } from './supervisor.mjs';
+import { verifyFichaBaseline, bookmarkPostMedia, readDeliveryFicha, watchBaseline, inRecoveryScope, deliveryFeedback, verifyNativeMediaClaim, verifyNativeArticleReading, runnableBookmarks, waitForHumanInput, continuousState, reconsiderDeferred, readingResult, readingFingerprint, verifyImageArchive, nativeRunFailure, nextObjective, decision, fingerprint, matchesBookmark, novelties, supervise, bookmarkArticles, articleTextParts, recoveredMedia, copyRecoveredMedia, relatedXPosts, bookmarkContextParts, archiveXArticle, verifyArticleArchive, archiveXMedia, fetchXMedia } from './supervisor.mjs';
+
+test('solo admite originales con el mismo identificador y texto, sin aceptar resúmenes ni JSON corrupto', () => {
+  const post = {id:'2111111111111111111', text:'Texto íntegro'};
+  assert.equal(matchesBookmark(JSON.stringify({...post, includes:{}}), post), true);
+  for (const raw of ['{', 'null', '{"id":"otro","text":"Texto íntegro"}',
+    JSON.stringify({id:post.id, texto_post:post.text}), JSON.stringify({...post, text:'Texto'})]) {
+    assert.equal(matchesBookmark(raw, post), false);
+  }
+});
 
 test('un conflicto de ficha identifica ambas versiones sin reabrirse por otro cambio', () => {
   verifyFichaBaseline('base','base');

@@ -392,6 +392,17 @@ export function decision(text, ids) {
   return d;
 }
 
+// Only content mismatches are reviewable. I/O errors must stop recovery.
+export function matchesBookmark(raw, post) {
+  let saved;
+  try { saved = JSON.parse(raw); }
+  catch (error) {
+    if (error instanceof SyntaxError) return false;
+    throw error;
+  }
+  return saved?.id === post.id && saved.text === post.text;
+}
+
 // Preserve API bookmark order; unknown records after the first known ID are history.
 export function novelties(results, knownIds) {
   const known = new Set(knownIds), seen = new Set(), posts = [];
@@ -648,6 +659,7 @@ async function main(configPath, requested, mode) {
         catch (error) { if (error.code !== 'EEXIST') throw error; }
       };
       await preserve(source, JSON.stringify({ runId: run.id, effects }, null, 2) + '\n');
+      const conflicts = [];
       for (const { post, includes } of entries) {
         const id = post.id, postFile = 'posts/' + id + '.json', ficha = 'fichas/' + id + '.md';
         const [, ...related] = relatedXPosts(post, includes).posts;
@@ -658,8 +670,10 @@ async function main(configPath, requested, mode) {
         ].map(key => typeof key === 'string' ? key : key?.media_key).filter(Boolean)));
         const relevant = Object.fromEntries(Object.entries(includes).map(([key, value]) => [key, Array.isArray(value) ? value.filter(x => key === 'users' ? authors.has(x.id) : key === 'media' ? media.has(x.media_key) : refs.has(x.id)) : value]));
         await preserve(postFile, JSON.stringify({ ...post, includes: relevant, provenance: source }, null, 2) + '\n');
-        const saved = JSON.parse(await fs.readFile(path.join(knowledge, postFile), 'utf8'));
-        if (saved.id !== id || saved.text !== post.text) throw Error('Archived bookmark conflicts with source: ' + id);
+        if (!matchesBookmark(await fs.readFile(path.join(knowledge, postFile), 'utf8'), post)) {
+          conflicts.push(id);
+          continue;
+        }
         const articles = bookmarkArticles(post, includes);
         for (const article of articles) await archiveXArticle(knowledge, post, includes, article, source);
         if (articles.length) {
@@ -679,6 +693,12 @@ async function main(configPath, requested, mode) {
         await preserve(ficha, '# Guardado ' + id + '\n\nEstado actual: PENDIENTE\nFuente: ' + (post.url ?? 'https://x.com/i/status/' + id) + '\nPost y expansiones: ' + postFile + '\nProcedencia: ' + source + '\n\nInvestigar las afirmaciones relevantes y su utilidad. El archivo no equivale a investigación terminada.\nReutiliza las lecturas preliminares de este objetivo ya conservadas en lotes/, si existen.\n');
         index.items[id] ??= { url: post.url ?? 'https://x.com/i/status/' + id, estado: 'PENDIENTE', ficha, post: postFile, lote: run.id, etiquetas: [] };
       }
+      if (conflicts.length) {
+        // Persist the review queue before moving the discovery frontier.
+        await save('discovery-warning-' + run.id + '.json', { status: 'pending_review', source, conflicts });
+        console.warn('Bookmark conflicts pending review:', run.id, conflicts.length);
+        entries = entries.filter(({post}) => !conflicts.includes(post.id));
+      }
       if (await fs.readFile(indexFile, 'utf8') !== original || await fs.readFile(controlFile, 'utf8') !== controlOriginal) throw Error('Queue changed during recovery');
       await atomicJson(indexFile, index);
       control.seen_ids = [...new Set([...entries.map(x => x.post.id), ...control.seen_ids])];
@@ -687,7 +707,11 @@ async function main(configPath, requested, mode) {
       config.allowedIds = [...new Set([...entries.map(x => x.post.id), ...config.allowedIds])];
       await atomicJson(configPath, config);
       await save('recovery.json', { runId: run.id, admitted: entries.map(x => x.post.id), source });
-      discovered[run.id] = { status: 'applied', admitted: entries.map(x => x.post.id) };
+      discovered[run.id] = {
+        status: conflicts.length ? 'pending_review' : 'applied',
+        admitted: entries.map(x => x.post.id),
+        ...(conflicts.length && { conflicts, source }),
+      };
       await atomicJson(discoveryFile, discovered);
       admitted ||= entries.length > 0;
       }
