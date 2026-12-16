@@ -30,6 +30,18 @@
                 };
             };
 
+            rakazo-retencion-imagenes = {
+                description = "Retirar imágenes antiguas de Rakazo sin uso";
+                after = [ "docker.service" "rakazo.service" ];
+                path = [ pkgs.docker ];
+                serviceConfig = {
+                    Type = "oneshot";
+                    ExecStart = "${pkgs.python3}/bin/python3 -I ${./retener_imagenes.py}";
+                    TimeoutStartSec = "30min";
+                    Nice = 10;
+                };
+            };
+
             rakazo-documentary-supervisor = {
                 requires = [ "rakazo.service" ];
                 after = [ "rakazo.service" ];
@@ -38,6 +50,13 @@
                     ExecStart = "${pkgs.docker}/bin/docker exec -u 1000:1000 rakazo-api-1 node --import tsx /data/documentary-supervisor/supervisor.mjs /data/documentary-supervisor/config.json";
                     ExecStop = "-${pkgs.docker}/bin/docker exec -u 1000:1000 rakazo-api-1 /usr/bin/pkill -TERM -f '^node --import tsx /data/documentary-supervisor/supervisor[.]mjs /data/documentary-supervisor/config[.]json$'";
                 };
+            };
+        };
+        timers.rakazo-retencion-imagenes = {
+            wantedBy = [ "timers.target" ];
+            timerConfig = {
+                OnCalendar = "*-*-* 04:40:00 Europe/Madrid";
+                Persistent = true;
             };
         };
         timers.rakazo-documentary-supervisor = {
