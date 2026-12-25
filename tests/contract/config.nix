@@ -25,8 +25,7 @@ let
     dockerAfter = e.systemd.services.docker.after;
     inherit (e.systemd.services.rakazo.serviceConfig) ExecStart ExecStop;
     compose = toString e.environment.etc."rakazo/compose.yaml".source;
-    timer = e.systemd.timers.rakazo-documentary-supervisor.timerConfig;
-    supervisorRequires = e.systemd.services.rakazo-documentary-supervisor.requires;
+    timer = e.systemd.timers.rakazo-retencion-imagenes.timerConfig;
   };
   spidernet = {
     lan = (builtins.head s.networking.interfaces.ens18.ipv4.addresses).address;
