@@ -88,7 +88,6 @@ class InfrastructureContracts(unittest.TestCase):
         for phase, verb in (("ExecStart", "up -d"), ("ExecStop", "stop")):
             self.assertTrue(self.lab[phase].endswith(f" -f /var/lib/rakazo/docker-compose.images.yml {verb}"))
             self.assertIn("--env-file /var/lib/rakazo/.env", self.lab[phase])
-        self.assertIn("rakazo.service", self.lab["supervisorRequires"])
         self.assertTrue(self.lab["timer"]["Persistent"])
 
     def test_nfs_boot_and_indexer_sandbox(self):

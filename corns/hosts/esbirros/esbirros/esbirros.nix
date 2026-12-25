@@ -41,28 +41,11 @@
                     Nice = 10;
                 };
             };
-
-            rakazo-documentary-supervisor = {
-                requires = [ "rakazo.service" ];
-                after = [ "rakazo.service" ];
-                serviceConfig = {
-                    Type = "exec";
-                    ExecStart = "${pkgs.docker}/bin/docker exec -u 1000:1000 rakazo-api-1 node --import tsx /data/documentary-supervisor/supervisor.mjs /data/documentary-supervisor/config.json";
-                    ExecStop = "-${pkgs.docker}/bin/docker exec -u 1000:1000 rakazo-api-1 /usr/bin/pkill -TERM -f '^node --import tsx /data/documentary-supervisor/supervisor[.]mjs /data/documentary-supervisor/config[.]json$'";
-                };
-            };
         };
         timers.rakazo-retencion-imagenes = {
             wantedBy = [ "timers.target" ];
             timerConfig = {
                 OnCalendar = "*-*-* 04:40:00 Europe/Madrid";
-                Persistent = true;
-            };
-        };
-        timers.rakazo-documentary-supervisor = {
-            wantedBy = [ "timers.target" ];
-            timerConfig = {
-                OnCalendar = "*-*-* 06:05:00 Europe/Madrid";
                 Persistent = true;
             };
         };
